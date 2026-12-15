@@ -1,7 +1,7 @@
 // ポップアップの表示内容。3つの拡張機能で同じ構造にしてある(違うのは表示名・説明文と、x_img_dl のチェックボックスだけ)。
 // バージョンは manifest.json から取得する(版を上げても、ここを書き換える必要がないようにするため)。
 // 表示言語は、オプションページで選んだ言語(既定は日本語)に従う。
-const DISPLAY_NAME = 'X Image Downloader';
+const DISPLAY_NAME = 'ツイッター画像ダウンロード';
 
 I18N.extend({
   ja: { 'ext.popupDesc': "X（旧Twitter）から画像をオリジナルの解像度でダウンロードするChromeブラウザ拡張機能" },

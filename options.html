@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X Image Downloader</title>
+<title>ツイッター画像ダウンロード</title>
 <style>
     :root {
         color-scheme: light dark;
@@ -299,7 +299,7 @@
                 <li>出力するJSONには、ファイル名テンプレート、保存ダイアログ、時刻の基準、言語、引用ツイート画像の設定が入ります。ファイル名は <code>x_img_dl_settings_</code> に出力時刻(年月日時分秒・時刻の基準の設定に従う)を付けたものです。</li>
                 <li>履歴の保存件数とShift+クリックの設定、履歴(投稿IDの一覧)も出力します。履歴の件数が多いほど、JSONファイルは大きくなります(10,000件で約220KB、100,000件で約2.2MB)。読み込んだ履歴は、今の履歴に追加されます(重複は除き、すぐに反映されます)。同じ拡張機能のJSONの履歴だけを取り込みます。</li>
                 <li>読み込むと、値は入力欄に反映されます。「設定を保存」を押すまで確定しません(言語だけは、すぐに切り替わって保存されます)。</li>
-                <li>ほかの拡張機能(X Image Downloader、X Video Downloader、X Post Copy Button)のJSONからも、共通の項目(テンプレート、保存ダイアログ、時刻の基準、言語)だけを読み込めます。</li>
+                <li>ほかの拡張機能(ツイッター画像ダウンロード、ツイッター動画ダウンロード、ツイッターツイート保存)のJSONからも、共通の項目(テンプレート、保存ダイアログ、時刻の基準、言語)だけを読み込めます。</li>
                 <li>テンプレートにエラーがある場合や、値の形式が正しくない項目は、読み込まずに無視します。</li>
             </ul>
 
@@ -366,7 +366,7 @@
                 <li>The exported JSON contains the file name template, the save dialog, the time zone and the language, and the quoted-tweet images setting. The file name is <code>x_img_dl_settings_</code> followed by the export time (YYYYMMDDHHMMSS, following the time zone setting).</li>
                 <li>The history limit, the Shift+click setting and the history itself (a list of post IDs) are exported too. The more entries the history has, the larger the JSON file gets (about 220 KB for 10,000 entries, 2.2 MB for 100,000). An imported history is added to your current history (duplicates are skipped, and it is applied immediately). Only the history from this extension's own JSON is imported.</li>
                 <li>Importing fills in the form. Nothing is applied until you press "Save settings" (only the language switches and is saved immediately).</li>
-                <li>You can also import the JSON of the other extensions (X Image Downloader, X Video Downloader, X Post Copy Button); only the shared items (template, save dialog, time zone, language) are read.</li>
+                <li>You can also import the JSON of the other extensions (Twitter Image Downloader, Twitter Video Downloader, Twitter Tweet Save); only the shared items (template, save dialog, time zone, language) are read.</li>
                 <li>If the template has errors, or an item has the wrong format, that item is ignored.</li>
             </ul>
 

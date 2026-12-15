@@ -7,7 +7,7 @@
     // この拡張機能ごとの違い
     const CONFIG = {
         appId: 'x_img_dl',
-        name: 'X Image Downloader',
+        name: 'ツイッター画像ダウンロード',
         multiFile: true,      // 1回の操作で複数ファイルを保存し得るか(連番の警告に使う)
         sampleExt: 'jpg',   // プレビューに付ける拡張子
         hasQuoted: true,      // 「引用ツイート画像も含む」の設定を持つか(x_img_dl だけ)

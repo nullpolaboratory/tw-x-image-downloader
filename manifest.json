@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "X画像ダウンロード",
+  "name": "ツイッター画像ダウンロード",
   "version": "1.0.0",
   "description": "X（旧Twitter）から画像をオリジナルの解像度でダウンロードするChromeブラウザ拡張機能",
   "permissions": [
