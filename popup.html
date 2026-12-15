@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X Image Downloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <img class="icon" src="icons/icon048.png" alt="" width="40" height="40">
+      <div class="heading">
+        <h1 id="app-name" class="name">X Image Downloader</h1>
+        <span id="version-info" class="version"></span>
+      </div>
+    </header>
+    <p id="app-description" class="description" data-i18n="ext.popupDesc"></p>
+    <label class="option">
+      <input type="checkbox" id="include-quoted-images">
+      <span data-i18n="opt.quoted.label"></span>
+    </label>
+    <button type="button" id="open-options" class="open-options" data-i18n="popup.open"></button>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

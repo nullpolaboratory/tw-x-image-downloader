@@ -1,0 +1,134 @@
+/* Popup styles (toolbar button popup) */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #ffffff;
+  --text: #0f1419;
+  --text-sub: #536471;
+  --border: #eff3f4;
+  --accent: #1d9bf0;
+  --badge-bg: rgba(29, 155, 240, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15202b;
+    --text: #e7e9ea;
+    --text-sub: #8b98a5;
+    --border: #38444d;
+    --accent: #4db5f5;
+    --badge-bg: rgba(77, 181, 245, 0.18);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 280px; /* ポップアップの幅はここで決まる */
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+    "Yu Gothic UI", Meiryo, Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.popup {
+  padding: 16px;
+}
+
+/* ---- ヘッダー: アイコン + 名前 + バージョン ---- */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.heading {
+  min-width: 0; /* 長い名前でも折り返せるように */
+}
+
+.name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.version {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--badge-bg);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+/* ---- 説明文 ---- */
+.description {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-sub);
+  font-size: 12px;
+}
+
+.description:empty {
+  display: none; /* 説明が取れなかった場合は罫線ごと非表示 */
+}
+
+/* ---- 設定ページを開くボタン ---- */
+.open-options {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 6px 8px;
+  font: inherit;
+  color: var(--text);
+  background-color: var(--badge-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.open-options:hover {
+  border-color: var(--accent);
+}
+
+/* ---- 設定のチェックボックス(x_img_dl だけが使う) ---- */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+.option input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}

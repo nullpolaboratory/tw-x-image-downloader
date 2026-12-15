@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja" data-lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X Image Downloader</title>
+<style>
+    :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --text: #0f1419;
+        --text-sub: #536471;
+        --border: #cfd9de;
+        --panel: #f7f9f9;
+        --accent: #1d9bf0;
+        --accent-text: #ffffff;
+        --btn-bg: #e8f5fd;
+        --error: #d4183d;
+        --error-bg: #fdecef;
+        --warn: #8a5a00;
+        --warn-bg: #fff4d6;
+        --ok: #00875a;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #15202b;
+            --text: #e7e9ea;
+            --text-sub: #8b98a5;
+            --border: #38444d;
+            --panel: #1c2938;
+            --accent: #4db5f5;
+            --accent-text: #0b1620;
+            --btn-bg: #20364a;
+            --error: #ff7a8f;
+            --error-bg: #3a1f27;
+            --warn: #f5c15c;
+            --warn-bg: #3a3017;
+            --ok: #4cd6a0;
+        }
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    main { max-width: 820px; margin: 0 auto; padding: 24px 20px 64px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    h2 { font-size: 16px; margin: 28px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-sub); }
+    p { margin: 6px 0; }
+    .sub { color: var(--text-sub); margin: 0 0 8px; }
+    code, .mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+    code { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+    #template {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+    }
+    #template:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    #template.invalid { border-color: var(--error); }
+    select {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 8px;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+        font: inherit;
+        color: var(--text);
+        background: var(--btn-bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 12px;
+        cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; padding: 6px 28px; border-radius: 8px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+    .row .spacer { flex: 1; }
+    .preview { margin-top: 16px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+    .preview .label { font-size: 12px; color: var(--text-sub); }
+    #preview { display: block; margin-top: 2px; font-size: 14px; word-break: break-all; }
+    #previewNote { margin-top: 6px; font-size: 12px; color: var(--text-sub); }
+    ul.msg { list-style: none; margin: 10px 0 0; padding: 0; }
+    ul.msg li { margin: 4px 0; padding: 6px 10px; border-radius: 6px; }
+    ul.msg.error li { color: var(--error); background: var(--error-bg); }
+    ul.msg.warn li { color: var(--warn); background: var(--warn-bg); }
+    ul.msg.info li { color: var(--text); background: var(--panel); border: 1px solid var(--border); }
+    ul.msg.info li.ok { color: var(--ok); }
+    ul.msg li .label { font-weight: 700; margin-right: 6px; }
+    label.check, label.radio { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin: 4px 0; }
+    label.check input, label.radio input { margin-top: 5px; width: 16px; height: 16px; }
+    .actions { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+    #status { color: var(--ok); font-weight: 700; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+    th { background: var(--panel); }
+    .spec ul { margin: 6px 0; padding-left: 22px; }
+    .spec li { margin: 3px 0; }
+    .note { color: var(--text-sub); font-size: 13px; }
+    .notice { margin: 10px 0 0; padding: 8px 12px; border-radius: 6px; color: var(--warn); background: var(--warn-bg); font-size: 13px; }
+    .spec-block { display: none; }
+    html[data-lang="ja"] .spec-block[data-lang="ja"], html[data-lang="en"] .spec-block[data-lang="en"] { display: block; }
+    input[type="file"] { display: none; }
+    input[type="number"], textarea {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 8px;
+    }
+    input[type="number"] { width: 110px; }
+    textarea { width: 100%; font-family: Consolas, "SFMono-Regular", Menlo, monospace; resize: vertical; }
+    ul.plain { margin: 6px 0; padding-left: 22px; }
+    ul.plain li { margin: 4px 0; }
+    .hist-label { margin: 14px 0 4px; font-weight: 700; }
+    button.danger { color: var(--error); }
+</style>
+</head>
+<body>
+<main>
+    <h1 id="title"></h1>
+    <p class="sub" data-i18n="ext.optDesc"></p>
+
+    <h2 data-i18n="opt.lang.heading"></h2>
+    <select id="language" aria-label="Language">
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+    </select>
+    <p class="note" data-i18n-html="opt.lang.note"></p>
+
+    <h2 data-i18n="opt.pattern.heading"></h2>
+    <p class="sub" data-i18n-html="opt.pattern.lead"></p>
+
+    <input type="text" id="template" spellcheck="false" autocomplete="off" aria-label="Template">
+
+    <h3 data-i18n="opt.group.info"></h3>
+    <div class="btns" id="btnsInfo"></div>
+    <h3 data-i18n="opt.group.post"></h3>
+    <div class="btns" id="btnsPost"></div>
+    <h3 data-i18n="opt.group.dl"></h3>
+    <div class="btns" id="btnsDl"></div>
+
+    <div class="row">
+        <span class="note" data-i18n="opt.presets"></span>
+        <span class="btns" id="presets"></span>
+        <span class="spacer"></span>
+        <button type="button" id="reset" data-i18n="opt.reset"></button>
+    </div>
+
+    <div class="preview">
+        <div class="label" data-i18n="opt.preview"></div>
+        <code id="preview"></code>
+        <div id="previewNote"></div>
+    </div>
+    <ul class="msg error" id="errors"></ul>
+    <ul class="msg warn" id="warnings"></ul>
+
+    <h2 data-i18n="opt.tz.heading"></h2>
+    <label class="radio"><input type="radio" name="timeZone" id="tzDevice" value="device"><span data-i18n="opt.tz.device"></span></label>
+    <label class="radio"><input type="radio" name="timeZone" id="tzJst" value="jst"><span data-i18n="opt.tz.jst"></span></label>
+    <p class="note" data-i18n="opt.tz.note"></p>
+
+    <h2 data-i18n="opt.dialog.heading"></h2>
+    <label class="check">
+        <input type="checkbox" id="saveAs">
+        <span><span data-i18n="opt.dialog.label"></span><br>
+        <span class="note" data-i18n="ext.saveNote"></span></span>
+    </label>
+    <p class="notice" data-i18n-html="opt.dialog.notice"></p>
+
+    <h2 data-i18n="ext.quoted.heading"></h2>
+    <label class="check"><input type="checkbox" id="includeQuoted"><span data-i18n="opt.quoted.label"></span></label>
+
+
+    <h2 id="histHeading"></h2>
+    <p class="sub" id="histLead"></p>
+    <div class="row">
+        <label for="historyLimit" id="histLimitLabel"></label>
+        <input type="number" id="historyLimit" min="0" max="100000" step="1" inputmode="numeric">
+        <span id="histLimitUnit"></span>
+        <span class="note" id="histCount"></span>
+    </div>
+    <p class="note" id="histLimitNote"></p>
+    <ul class="msg error" id="histLimitError"></ul>
+    <p class="notice" id="histDialogNotice"></p>
+    <label class="check">
+        <input type="checkbox" id="historyShiftClick">
+        <span><span id="histShiftLabel"></span><br>
+        <span class="note" id="histShiftNote"></span></span>
+    </label>
+
+    <h3 id="histDelHeading"></h3>
+    <ul class="plain">
+        <li id="histDel_l1"></li>
+        <li id="histDel_l2"></li>
+        <li id="histDel_l3"></li>
+        <li id="histDel_l4"></li>
+    </ul>
+    <p class="note" id="histDelNote"></p>
+    <p class="hist-label" id="histIdsLabel"></p>
+    <textarea id="histIds" rows="3" spellcheck="false" aria-label="IDs or URLs"></textarea>
+    <div class="row">
+        <button type="button" id="histIdsDelete"></button>
+    </div>
+    <div class="row">
+        <span id="histLatestPre"></span>
+        <input type="number" id="histLatestN" min="1" step="1" value="10" inputmode="numeric" aria-label="N">
+        <span id="histLatestPost"></span>
+        <button type="button" id="histLatestDelete"></button>
+        <span class="spacer"></span>
+        <button type="button" id="histClear" class="danger"></button>
+    </div>
+    <ul class="msg info" id="histMsg"></ul>
+
+    <div class="actions">
+        <button type="button" class="primary" id="save" data-i18n="opt.save"></button>
+        <span id="status" role="status"></span>
+    </div>
+
+    <h2 data-i18n="opt.json.heading"></h2>
+    <p class="sub" data-i18n="opt.json.lead"></p>
+    <div class="row">
+        <button type="button" id="exportJson" data-i18n="opt.json.export"></button>
+        <button type="button" id="importJson" data-i18n="opt.json.import"></button>
+        <input type="file" id="importFile" accept=".json,application/json">
+    </div>
+    <p class="note" data-i18n="opt.json.exportNote"></p>
+    <p class="note" id="histJsonNote"></p>
+    <ul class="msg info" id="jsonMsg"></ul>
+
+    <h2 data-i18n="opt.spec.heading"></h2>
+    <div class="spec">
+        <div class="spec-block" data-lang="ja">
+            <h3>プレースホルダの一覧</h3>
+            <table>
+                <thead><tr><th>入力</th><th>置き換わる内容</th></tr></thead>
+                <tbody id="specTableJa"></tbody>
+            </table>
+
+            <h3>値のルール</h3>
+            <ul>
+                <li>日時は、「時刻の基準」の設定に従います(初期値は端末のタイムゾーン。「日本時間(JST)」にもできます)。年は4桁、月・日・時・分・秒は2桁(0埋め)、時は24時間表記です。</li>
+                <li>投稿日時は投稿のタイムスタンプ、ダウンロード日時は保存操作をした時刻です。1回の操作で複数ファイルを保存する場合は、すべて同じ時刻になります。</li>
+                <li>引用ツイートを含む投稿でも、元の投稿(外側の投稿)が基準です。</li>
+                <li><code>?username?</code>(表示名)は、絵文字などを除去し、前後の空白と末尾のドットを取り除いた値です。除去した結果が空になった場合は、<code>?account?</code> の値で代用します。</li>
+                <li><code>?account?</code> は、@を除いたアカウント名です。</li>
+                <li><code>?serialnum?</code> は2桁の連番で、1枚目が 01、以降 02、03… と増えます。「_」などの区切りはテンプレートに自由に入力できます。</li>
+                <li>拡張子は自動で付きます(元の画像のURLから取得できた拡張子(jpg、png など))。テンプレートには書かないでください。</li>
+                <li>同じ名前のファイルがすでにある場合は、Chromeが末尾に「(1)」のような番号を付けて保存します。</li>
+            </ul>
+
+            <h3>使えない文字</h3>
+            <ul>
+                <li>ファイル名には <code>&lt; &gt; : " / \ | ? *</code> と制御文字は使えません。</li>
+                <li>テンプレートに直接入力するとエラーになり、保存できません。フォルダ区切り(<code>/</code> と <code>\</code>)も同様で、サブフォルダの指定はできません。</li>
+                <li>表示名などの<strong>値の中</strong>にこれらの文字が含まれていた場合は、「_」に置き換えて保存します。</li>
+            </ul>
+
+            <h3>エラーと警告</h3>
+            <ul>
+                <li><strong>エラー</strong>(保存ボタンが押せなくなります): 未知のプレースホルダ(例: <code>?minut?</code>。似た名前があれば候補を表示します)、単独で残った「?」(例: <code>?minute??second?</code> の途中の「?」が1つ足りない場合)、使えない文字、テンプレートが空の場合。</li>
+                <li><strong>警告</strong>(保存はできます): <code>?serialnum?</code> が無く、複数枚の投稿で同じ名前になる場合(Chromeが「(1)」を付けます)、<code>?tweetid?</code> が無く別の投稿と同じ名前になり得る場合、<code>minute</code> のように「?」で囲まれていないプレースホルダ名が文字として入っている場合、ファイル名が長い場合(下記)。</li>
+                <li>保存済みの設定が何らかの理由で不正になっていた場合は、保存時に現行形式(初期状態のテンプレート)でファイル名を作ります。</li>
+            </ul>
+
+            <h3>ファイル名の長さ(Windows)</h3>
+            <ul>
+                <li>Windowsでは、保存先フォルダを含むパス全体が約260文字を超えると、保存に失敗することがあります。</li>
+                <li>プレビューのファイル名(拡張子を含む)が<strong>150文字を超えると警告</strong>を表示します。プレビューはサンプルの値で計算するため、実際の長さは表示名などによって変わります。</li>
+                <li>ファイル名の自動的な切り詰めは行いません。</li>
+            </ul>
+
+            <h3>ダウンロード履歴(「済み」マーク)</h3>
+            <ul>
+                <li>ダウンロードした投稿のIDを覚えておき、画像ダウンロードのボタン(緑のアイコン)のアイコンの右下を、青い四角のチェックマークに変えます。マークが付いていても、押せばもう一度ダウンロードできます。</li>
+                <li>履歴の保存件数は、初期値が10,000件、最大が100,000件です。0にすると、履歴機能がオフになります(マークも表示されません)。件数を超えた分は、古いものから消えます。</li>
+                <li>ダウンロードの要求を出した時点で記録します。保存ダイアログでキャンセルした場合も「済み」になります。</li>
+                <li>消しかたは、ポストの画面で<strong>アイコンをShift+クリック</strong>(1件だけ)、IDまたはURLを貼って削除、最新の○件を削除、すべて削除の4通りです。Shift+クリックは、設定でオフにできます。</li>
+                <li>履歴は、この拡張機能の中(このブラウザ)だけに保存され、外部には送信されません。</li>
+            </ul>
+
+            <h3>設定のJSON</h3>
+            <ul>
+                <li>出力するJSONには、ファイル名テンプレート、保存ダイアログ、時刻の基準、言語、引用ツイート画像の設定が入ります。ファイル名は <code>x_img_dl_settings_</code> に出力時刻(年月日時分秒・時刻の基準の設定に従う)を付けたものです。</li>
+                <li>履歴の保存件数とShift+クリックの設定、履歴(投稿IDの一覧)も出力します。履歴の件数が多いほど、JSONファイルは大きくなります(10,000件で約220KB、100,000件で約2.2MB)。読み込んだ履歴は、今の履歴に追加されます(重複は除き、すぐに反映されます)。同じ拡張機能のJSONの履歴だけを取り込みます。</li>
+                <li>読み込むと、値は入力欄に反映されます。「設定を保存」を押すまで確定しません(言語だけは、すぐに切り替わって保存されます)。</li>
+                <li>ほかの拡張機能(X Image Downloader、X Video Downloader、X Post Copy Button)のJSONからも、共通の項目(テンプレート、保存ダイアログ、時刻の基準、言語)だけを読み込めます。</li>
+                <li>テンプレートにエラーがある場合や、値の形式が正しくない項目は、読み込まずに無視します。</li>
+            </ul>
+
+            <h3>その他</h3>
+            <ul>
+                <li>「初期状態に戻す」は、入力欄を現行形式のテンプレートに、保存ダイアログを「表示しない」に、時刻の基準を「端末のタイムゾーン」に戻します。言語は変えません。「設定を保存」を押すまで確定しません。プリセットはテンプレートだけを入れ替えます。</li>
+                <li>保存ダイアログは、ここを「表示する」にすると、ブラウザの設定に関係なく表示されます。反対に「表示しない」にしても、ブラウザ側の「ダウンロード前に各ファイルの保存場所を確認する」がONなら表示されます(ブラウザ側の設定が優先されます)。</li>
+                <li>この設定は、この拡張機能だけに保存されます。ほかの拡張機能とは共有されません。</li>
+                <li>プレビューのサンプル値: 表示名「テスト太郎😀」(絵文字は除去されます)、アカウント「taro」、ツイートID「1796962823793」。</li>
+            </ul>
+        </div>
+
+        <div class="spec-block" data-lang="en">
+            <h3>Placeholders</h3>
+            <table>
+                <thead><tr><th>Input</th><th>Replaced with</th></tr></thead>
+                <tbody id="specTableEn"></tbody>
+            </table>
+
+            <h3>Value rules</h3>
+            <ul>
+                <li>Dates and times follow the "Time zone" setting (default: this device's time zone; Japan Standard Time (JST) is also available). Years have 4 digits; months, days, hours, minutes and seconds have 2 digits (zero-padded); hours use the 24-hour clock.</li>
+                <li>The post date and time is the post's timestamp. The download date and time is the moment you pressed the button; when one action saves several files, they all share the same time.</li>
+                <li>For a post that contains a quoted post, the outer (original) post is used.</li>
+                <li><code>?username?</code> (display name) has emoji etc. removed, and leading/trailing whitespace and trailing dots trimmed. If nothing is left, the value of <code>?account?</code> is used instead.</li>
+                <li><code>?account?</code> is the account name without the @.</li>
+                <li><code>?serialnum?</code> is a two-digit serial number: 01 for the first image, then 02, 03…. Separators such as "_" can be typed freely in the template.</li>
+                <li>The extension is added automatically (taken from the original image URL, such as jpg or png). Do not write it in the template.</li>
+                <li>If a file with the same name already exists, Chrome appends a number such as "(1)".</li>
+            </ul>
+
+            <h3>Characters that cannot be used</h3>
+            <ul>
+                <li>File names cannot contain <code>&lt; &gt; : " / \ | ? *</code> or control characters.</li>
+                <li>Typing them directly into the template is an error and the template cannot be saved. Folder separators (<code>/</code> and <code>\</code>) are included, so subfolders cannot be specified.</li>
+                <li>If such characters appear <strong>inside a value</strong> (for example in a display name), they are replaced with "_".</li>
+            </ul>
+
+            <h3>Errors and warnings</h3>
+            <ul>
+                <li><strong>Errors</strong> (the Save button is disabled): an unknown placeholder (e.g. <code>?minut?</code>; a similar name is suggested if there is one), a lone "?" (e.g. one "?" missing in <code>?minute??second?</code>), characters that cannot be used, or an empty template.</li>
+                <li><strong>Warnings</strong> (you can still save): no <code>?serialnum?</code>, so a post with several images gets identical names (Chrome appends "(1)"); no <code>?tweetid?</code>, so different posts may get the same name; a placeholder name not enclosed in "?" and written as plain text (such as <code>minute</code>); a long file name (see below).</li>
+                <li>If the saved settings are somehow invalid, the file name is built with the default template.</li>
+            </ul>
+
+            <h3>File name length (Windows)</h3>
+            <ul>
+                <li>On Windows, saving may fail when the whole path including the destination folder exceeds about 260 characters.</li>
+                <li>A warning is shown when the preview file name (including the extension) is <strong>longer than 150 characters</strong>. The preview uses sample values, so the real length depends on the display name and so on.</li>
+                <li>File names are never shortened automatically.</li>
+            </ul>
+
+            <h3>Download history ("done" mark)</h3>
+            <ul>
+                <li>The extension remembers the IDs of posts you have downloaded and changes the bottom right of the image download button (green icon) to a blue square check mark. Even when the mark is shown, pressing the button downloads the post again.</li>
+                <li>The number of entries to keep is 10,000 by default and 100,000 at most. Setting it to 0 turns the history off (no mark is shown). When the limit is exceeded, the oldest entries are removed first.</li>
+                <li>A post is recorded when the download request is made, so it is marked as done even if you cancel the save dialog.</li>
+                <li>There are four ways to delete history: <strong>Shift+click the icon</strong> on the post (one post), paste IDs or URLs and delete, delete the latest N entries, or delete all. You can turn Shift+click off in the settings.</li>
+                <li>The history is stored only inside this extension (in this browser) and is never sent anywhere.</li>
+            </ul>
+
+            <h3>Settings JSON</h3>
+            <ul>
+                <li>The exported JSON contains the file name template, the save dialog, the time zone and the language, and the quoted-tweet images setting. The file name is <code>x_img_dl_settings_</code> followed by the export time (YYYYMMDDHHMMSS, following the time zone setting).</li>
+                <li>The history limit, the Shift+click setting and the history itself (a list of post IDs) are exported too. The more entries the history has, the larger the JSON file gets (about 220 KB for 10,000 entries, 2.2 MB for 100,000). An imported history is added to your current history (duplicates are skipped, and it is applied immediately). Only the history from this extension's own JSON is imported.</li>
+                <li>Importing fills in the form. Nothing is applied until you press "Save settings" (only the language switches and is saved immediately).</li>
+                <li>You can also import the JSON of the other extensions (X Image Downloader, X Video Downloader, X Post Copy Button); only the shared items (template, save dialog, time zone, language) are read.</li>
+                <li>If the template has errors, or an item has the wrong format, that item is ignored.</li>
+            </ul>
+
+            <h3>Other</h3>
+            <ul>
+                <li>"Reset to defaults" restores the default template, turns the save dialog off and sets the time zone to this device's. It does not change the language. Nothing is applied until you press "Save settings". Presets only replace the template.</li>
+                <li>If you turn the save dialog on here, it is shown regardless of the browser's setting. If you leave it off, it still appears when "Ask where to save each file before downloading" is ON in the browser (the browser's setting takes priority).</li>
+                <li>These settings are stored only for this extension and are not shared with the others.</li>
+                <li>Sample values in the preview: display name "Test Taro😀" (the emoji is removed), account "taro", post ID "1796962823793".</li>
+            </ul>
+        </div>
+    </div>
+</main>
+<script src="filename.js"></script>
+<script src="history.js"></script>
+<script src="i18n.js"></script>
+<script src="history-options.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

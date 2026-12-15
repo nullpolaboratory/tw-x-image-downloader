@@ -1,0 +1,30 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local settings backups and temporary files
+*_settings_*.json
+*.bak
+*.tmp
+*.log
+
+# Packaged extensions and private keys
+*.zip
+*.crx
+*.pem
+*.key
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies / build output, if introduced later
+node_modules/
+dist/
+build/
