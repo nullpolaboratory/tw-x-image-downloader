@@ -1,4 +1,4 @@
-# X Image Downloader
+# Twitter Image Downloader
 
 [日本語](README.md) | English
 
@@ -37,7 +37,7 @@ Overwrite the files and reload the extension with the update button on `chrome:/
 
 ### Order of buttons with the other extensions
 
-This extension can be used together with its sister extensions, X Video Downloader and X Post Copy Button. When they are used together, the buttons are lined up in the order "download images → download video → copy → save → copy link", no matter which extension loads first.
+This extension can be used together with its sister extensions, [Twitter Video Downloader](https://github.com/nullpolaboratory/tw-x-video-downloader) and [Twitter Tweet Save](https://github.com/nullpolaboratory/tw-x-tweet-save). When they are used together, the buttons are lined up in the order "download images → download video → copy → save → copy link", no matter which extension loads first.
 
 ## Settings
 
@@ -147,7 +147,7 @@ You can choose "日本語" (default) or "English" with the language selector on 
 - The history limit, the Shift+click setting and the history itself (a list of post IDs) are exported too. **The more entries the history has, the larger the exported JSON file gets** (about 220 KB for 10,000 entries, 2.2 MB for 100,000). When imported, the history is added to your current history (duplicates are skipped) and applied immediately. Only the history from this extension's own JSON is imported.
 - The file name is `x_img_dl_settings_YYYYMMDDHHMMSS.json`, with the export time (following the time zone setting).
 - Importing fills in the form. Nothing is applied until you press "Save settings" (only the language switches and is saved immediately).
-- You can also import the JSON of the other extensions (X Image Downloader, X Video Downloader, X Post Copy Button); only the shared items (template, save dialog, time zone, language) are read.
+- You can also import the JSON of the other extensions (Twitter Image Downloader, Twitter Video Downloader, Twitter Tweet Save); only the shared items (template, save dialog, time zone, language) are read.
 - If the template has errors, or an item has the wrong format, that item is ignored.
 - Example:
 
