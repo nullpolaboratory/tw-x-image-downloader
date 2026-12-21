@@ -76,16 +76,34 @@ const XDOM = (() => {
         if (ownHref) {
             match = STATUS_PATH.exec(ownHref.split('?')[0]);
         }
-        // 個別ポストの主役の投稿は data-href が無いので、日時のリンクなどから探す
+        // 個別ポストの主役の投稿は data-href が無いので、日時のリンクなどから探す。
+        // 本文の中に別の投稿へのリンクがあると、それを自分の投稿と取り違えるため、
+        // 本文(div[dir="auto"].whitespace-pre-wrap)の中のリンクは除く。
+        // 日時のリンクは相対URL(/ユーザー名/status/ID)なので、そちらを優先する。
         if (!match) {
+            let fallback = null;
             for (const a of post.querySelectorAll('a[href*="/status/"]')) {
                 if (isInsideEmbed(post, a)) {
                     continue;
                 }
-                match = STATUS_PATH.exec(new URL(a.getAttribute('href'), location.origin).pathname);
-                if (match) {
+                const body = a.closest('div[dir="auto"]');
+                if (body && body.classList.contains('whitespace-pre-wrap')) {
+                    continue;
+                }
+                const candidate = STATUS_PATH.exec(new URL(a.getAttribute('href'), location.origin).pathname);
+                if (!candidate) {
+                    continue;
+                }
+                if ((a.getAttribute('href') || '').startsWith('/')) {
+                    match = candidate;
                     break;
                 }
+                if (!fallback) {
+                    fallback = candidate;
+                }
+            }
+            if (!match) {
+                match = fallback;
             }
         }
         if (!match) {

@@ -208,6 +208,10 @@ Settings are stored only in the browser (`chrome.storage.local`). Nothing is sen
 
 Versions 1.1.0 and 1.2.0 were local test versions and were not released.
 
+### v1.3.1
+
+- Fixed a case where a link to another post inside the post text could be mistaken for the main post.
+
 ### v1.3.0
 
 - Added support for X's new UI by fixing how posts and the action bar are detected.
