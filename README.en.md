@@ -191,6 +191,7 @@ Settings are stored only in the browser (`chrome.storage.local`). Nothing is sen
 | `filename.js` | Validates the template, builds file names, and holds the shared time helpers (dual time display, time from the post ID) |
 | `history.js` | Shared code for the download history ("done" mark): recording and deleting post IDs and managing the limit |
 | `i18n.js` | Display language switching (日本語 / English) |
+| `xdom.js` | Shared code that absorbs the differences between X's new and old page structures |
 | `options.html / options.js` | Options page |
 | `history-options.js` | The history section of the options page (limit, Shift+click setting, deletion, JSON export and import) |
 | `popup.html / popup.js / popup.css` | Toolbar popup |
@@ -202,6 +203,19 @@ Settings are stored only in the browser (`chrome.storage.local`). Nothing is sen
 - It may stop working when X changes its page structure or network behavior.
 - You are responsible for how you use what you save. Respect the copyright of posts and X's Terms of Service.
 - The author is not liable for any damage resulting from the use of this extension.
+
+## Changelog
+
+Versions 1.1.0 and 1.2.0 were local test versions and were not released.
+
+### v1.3.0
+
+- Added support for X's new UI by fixing how posts and the action bar are detected.
+- Added `xdom.js`, shared code that absorbs the differences between the new and old page structures.
+
+### v1.0.0
+
+- Initial release.
 
 ## License
 
