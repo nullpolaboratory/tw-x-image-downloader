@@ -17,6 +17,9 @@ const XDOM = (() => {
     const EMBED_SELECTOR = 'div[role="link"][tabindex="0"]';
     // 投稿そのもののURL(/ユーザー名/status/ID)。/photo/1 や /analytics などが付いたものは含めない
     const STATUS_PATH = /^\/([^/]+)\/status\/(\d+)\/?$/;
+    // 編集済み投稿の個別ページでは日時リンクが無く、本体IDは付随リンクにだけ現れることがある。
+    // その場合だけ使う接尾辞。history/analytics/quotes は media より強く扱う。
+    const STATUS_SUFFIX_PATH = /^\/([^/]+)\/status\/(\d+)\/(history|analytics|quotes|photo\/\d+|video\/\d+)\/?$/;
 
     // 旧UIの投稿なら false、新UIの投稿なら true
     function isNewPost(post) {
@@ -82,6 +85,7 @@ const XDOM = (() => {
         // 日時のリンクは相対URL(/ユーザー名/status/ID)なので、そちらを優先する。
         if (!match) {
             let fallback = null;
+            const suffixCandidates = new Map();
             for (const a of post.querySelectorAll('a[href*="/status/"]')) {
                 if (isInsideEmbed(post, a)) {
                     continue;
@@ -90,20 +94,48 @@ const XDOM = (() => {
                 if (body && body.classList.contains('whitespace-pre-wrap')) {
                     continue;
                 }
-                const candidate = STATUS_PATH.exec(new URL(a.getAttribute('href'), location.origin).pathname);
-                if (!candidate) {
+                const href = a.getAttribute('href') || '';
+                const pathname = new URL(href, location.origin).pathname;
+                const candidate = STATUS_PATH.exec(pathname);
+                if (candidate) {
+                    // 初回版・途中版のページでは、自分の日時リンクの後ろに
+                    // 「最新ポストを表示」の正確なリンクも現れる。出現順の最初を本体とする。
+                    if (href.startsWith('/')) {
+                        match = candidate;
+                        break;
+                    }
+                    if (!fallback) {
+                        fallback = candidate;
+                    }
                     continue;
                 }
-                if ((a.getAttribute('href') || '').startsWith('/')) {
-                    match = candidate;
-                    break;
+                const suffix = STATUS_SUFFIX_PATH.exec(pathname);
+                if (!suffix) {
+                    continue;
                 }
-                if (!fallback) {
-                    fallback = candidate;
+                const key = `${suffix[1].toLowerCase()}/${suffix[2]}`;
+                const prev = suffixCandidates.get(key) || {
+                    match: [suffix[0], suffix[1], suffix[2]],
+                    strong: 0,
+                    media: 0,
+                    first: suffixCandidates.size
+                };
+                if (suffix[3].startsWith('photo/') || suffix[3].startsWith('video/')) {
+                    prev.media++;
+                } else {
+                    prev.strong++;
                 }
+                suffixCandidates.set(key, prev);
             }
             if (!match) {
                 match = fallback;
+            }
+            if (!match && suffixCandidates.size > 0) {
+                // 付随リンク(history/analytics/quotes)が複数あるIDを最優先し、
+                // 次にメディアリンクの数、最後に出現順で決める。
+                const best = Array.from(suffixCandidates.values()).sort((a, b) =>
+                    b.strong - a.strong || b.media - a.media || a.first - b.first)[0];
+                match = best.match;
             }
         }
         if (!match) {
