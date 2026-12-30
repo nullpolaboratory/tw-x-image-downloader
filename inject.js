@@ -265,6 +265,27 @@ function extractTweetInfo(tweetElement) {
     return { tweetId, username, displayName, timestamp };
 }
 
+// pbs.twimg.com の画像URLをオリジナル解像度用に書き換える。
+// 記事データのURL(…/ID.jpg)は、そのままでは縮小版が返ることがあるため、
+// ツイート保存のMarkdown保存と同じ ?format=拡張子&name=orig の形にする。
+function toOriginalImageUrl(imageUrl) {
+    try {
+        const u = new URL(imageUrl);
+        const extMatch = /\.([a-zA-Z0-9]+)$/.exec(u.pathname);
+        if (extMatch) {
+            return `${u.origin}${u.pathname.slice(0, -extMatch[0].length)}?format=${extMatch[1]}&name=orig`;
+        }
+        const format = u.searchParams.get('format');
+        if (format) {
+            return `${u.origin}${u.pathname}?format=${format}&name=orig`;
+        }
+        u.searchParams.set('name', 'orig');
+        return u.toString();
+    } catch (e) {
+        return imageUrl;
+    }
+}
+
 function extractMediaUrls(tweetElement) {
     const mediaUrls = [];
 
@@ -291,32 +312,63 @@ function extractMediaUrls(tweetElement) {
             return;
         }
 
-        let imageUrl = img.src;
-        if (imageUrl.includes('?format=')) {
-            const format = imageUrl.split('?format=')[1].split('&')[0];
-            imageUrl = `${imageUrl.split('?format=')[0]}?format=${format}&name=orig`;
-        } else if (imageUrl.includes('&name=')) {
-            imageUrl = imageUrl.replace(/&name=[^&]+/, '&name=orig');
-        } else if (imageUrl.includes('?')) {
-            imageUrl += '&name=orig';
-        } else {
-            // 記事の本文の画像など、クエリが無いURL(…/ID.jpg)には ? から付ける
-            imageUrl += '?name=orig';
-        }
-        mediaUrls.push({ url: imageUrl, type: 'image' });
+        mediaUrls.push({ url: toOriginalImageUrl(img.src), type: 'image' });
     });
 
     return mediaUrls;
 }
 
-function handleDownloadClick(tweetElement) {
+// 記事の画像は、スクロールするまでDOMに現れないことがある。
+// hook.js が控えた、ページがすでに受け取った記事データの画像URLを問い合わせる。
+// 新たにXのサーバーへ問い合わせることはない。
+function queryArticleImages(tweetId) {
+    return new Promise((resolve) => {
+        const reqId = `ximg-${Date.now()}-${Math.random()}`;
+        const timer = setTimeout(() => {
+            window.removeEventListener('message', onMessage);
+            resolve([]);
+        }, 300);
+        function onMessage(event) {
+            if (event.source !== window) return;
+            const data = event.data;
+            if (!data || data.__ximg !== 'res' || data.reqId !== reqId) return;
+            clearTimeout(timer);
+            window.removeEventListener('message', onMessage);
+            resolve(Array.isArray(data.urls) ? data.urls.filter((u) => typeof u === 'string') : []);
+        }
+        window.addEventListener('message', onMessage);
+        window.postMessage({ __ximg: 'req', reqId, id: String(tweetId) }, location.origin);
+    });
+}
+
+function mediaKey(url) {
+    try {
+        const u = new URL(url);
+        return u.pathname.replace(/\.[a-zA-Z0-9]+$/, '');
+    } catch (e) {
+        return url;
+    }
+}
+
+async function handleDownloadClick(tweetElement) {
     const tweetInfo = extractTweetInfo(tweetElement);
     if (!tweetInfo) {
         console.error('Could not extract tweet info.');
         return;
     }
 
-    const media = extractMediaUrls(tweetElement).map(m => ({ ...m, tweetId: tweetInfo.tweetId }));
+    const domMedia = extractMediaUrls(tweetElement);
+    const articleUrls = await queryArticleImages(tweetInfo.tweetId);
+    const seen = new Set();
+    const media = [];
+    // 記事データ側(カバー→本文の順)を先にし、DOMでしか取れない分を後ろへ足す
+    for (const rawUrl of articleUrls.concat(domMedia.map((m) => m.url))) {
+        const url = toOriginalImageUrl(rawUrl);
+        const key = mediaKey(url);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        media.push({ url, type: 'image', tweetId: tweetInfo.tweetId });
+    }
 
     if (media.length > 0) {
         chrome.runtime.sendMessage({ action: "downloadMedia", tweetInfo, media });
